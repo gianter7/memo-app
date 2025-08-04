@@ -1,12 +1,18 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import dynamic from 'next/dynamic'
+import '@uiw/react-md-editor/markdown-editor.css'
 import {
   Memo,
   MemoFormData,
   MEMO_CATEGORIES,
   DEFAULT_CATEGORIES,
 } from '@/types/memo'
+
+const MDEditor = dynamic(() => import('@uiw/react-md-editor'), {
+  ssr: false,
+})
 
 interface MemoFormProps {
   isOpen: boolean
@@ -170,26 +176,32 @@ export default function MemoForm({
 
             {/* 내용 */}
             <div>
-              <label
-                htmlFor="content"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
+              <label className="block text-sm font-medium text-gray-700 mb-2">
                 내용 *
               </label>
-              <textarea
-                id="content"
-                value={formData.content}
-                onChange={e =>
-                  setFormData(prev => ({
-                    ...prev,
-                    content: e.target.value,
-                  }))
-                }
-                className="placeholder-gray-400 text-gray-400 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
-                placeholder="메모 내용을 입력하세요"
-                rows={8}
-                required
-              />
+              <div className="border border-gray-300 rounded-lg focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-colors">
+                <MDEditor
+                  value={formData.content}
+                  onChange={(val) => 
+                    setFormData(prev => ({
+                      ...prev,
+                      content: val || '',
+                    }))
+                  }
+                  preview="live"
+                  hideToolbar={false}
+                  visibleDragBar={false}
+                  data-color-mode="light"
+                  height={400}
+                  textareaProps={{
+                    placeholder: '메모 내용을 마크다운으로 입력하세요...\n\n예시:\n# 제목\n## 부제목\n**굵은 글씨**\n*기울임 글씨*\n- 목록 항목\n```code```',
+                    style: {
+                      fontSize: 14,
+                      lineHeight: 1.5,
+                    },
+                  }}
+                />
+              </div>
             </div>
 
             {/* 태그 */}
